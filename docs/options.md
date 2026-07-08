@@ -27,11 +27,21 @@ class HiParser extends XX {`
 
 ### `language`
 
-Generate code in the indicated language, if <span className="antlrng">antlr-ng</span> is able to do so. Otherwise, you will see an error message like this:
+Selects which configured code generation target renders this grammar. It only matters when your configuration
+supplies more than one target generator (see [Customizing Code Generation](/customizing-code-generation)); with a
+single generator configured, that generator is always used and `language` doesn't need to be set at all. Defaults
+to `TypeScript` when omitted.
 
-```bash
-$ antlr-ng -Dlanguage=C MyGrammar.g4
-error(31):  antlr-ng cannot generate C code as of version 1.0
+```antlr
+options { language = Cpp; }
+```
+
+The value is matched case-insensitively against each configured generator's `language` and `languageSpecifiers`
+(so `cpp` or `c++` both match the built-in C++ generator). If it matches none of them, you'll see an error like:
+
+```text
+error: no code generation target is configured for language "Scala"; add a matching generator to the
+configuration's `generators` list
 ```
 
 ### `tokenVocab`

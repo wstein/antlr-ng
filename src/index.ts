@@ -6,6 +6,10 @@
 export { IToolParameters } from "./tool-parameters.js";
 
 export * from "./Tool.js";
+export * from "./codegen/CodeGenerator.js";
+export * from "./codegen/GeneratorBase.js";
+export * from "./codegen/ITargetGenerator.js";
+export * from "./config/config.js";
 export * from "./tool/Issue.js";
 export * from "./tool/ast/GrammarAST.js";
 export * from "./tool/ast/GrammarRootAST.js";

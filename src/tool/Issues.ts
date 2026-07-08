@@ -136,6 +136,10 @@ export enum IssueCode {
     RangeProbablyContainsNotImpliedCharacter,
     EofClosure,
     RedundantCaseInsensitiveLexerRuleOption,
+
+    // Dynamic target-generator configuration errors.
+
+    NoMatchingTargetGenerator,
 }
 
 export interface IssueDetails {
@@ -212,6 +216,11 @@ export const issueTypes = new Map<IssueCode, IssueDetails>([
     [IssueCode.IncompatibleToolAndTemplates, {
         message: "<arg3> code generation target requires antlr-ng <arg2>; it can't be loaded by the current " +
             "antlr-ng <arg>",
+        severity: IssueSeverity.Error
+    }],
+    [IssueCode.NoMatchingTargetGenerator, {
+        message: "no code generation target is configured for language \"<arg>\"; add a matching generator to " +
+            "the configuration's `generators` list",
         severity: IssueSeverity.Error
     }],
     [IssueCode.SyntaxError, {

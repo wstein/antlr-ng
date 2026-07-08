@@ -15,7 +15,7 @@ import { IATNFactory } from "./automata/IATNFactory.js";
 import { LexerATNFactory } from "./automata/LexerATNFactory.js";
 import { ParserATNFactory } from "./automata/ParserATNFactory.js";
 import { CodeGenPipeline } from "./codegen/CodeGenPipeline.js";
-import { CodeGenerator } from "./codegen/CodeGenerator.js";
+import { CodeGenerator, selectTargetGenerators } from "./codegen/CodeGenerator.js";
 import type { IToolConfiguration } from "./config/config.js";
 import { Graph } from "./misc/Graph.js";
 import { ToolANTLRLexer } from "./parse/ToolANTLRLexer.js";
@@ -132,9 +132,21 @@ export class Tool implements ITool {
 
         const prevErrors = this.errorManager.errors;
 
+        const matchingGenerators = selectTargetGenerators(g.getLanguage(), this.toolConfiguration.generators);
+        if (matchingGenerators.length === 0) {
+            // An empty `generators` list is a deliberate "no code generation" configuration (e.g. semantic-analysis-
+            // only test setups) and must stay a silent no-op; only report an error once generators were configured
+            // but none of them matched this grammar's language.
+            if (this.toolConfiguration.generators.length > 0) {
+                this.errorManager.toolError(IssueCode.NoMatchingTargetGenerator, undefined, g.getLanguage());
+            }
+
+            return;
+        }
+
         // Make sure grammar is semantically correct (fill in grammar object).
         const sem = new SemanticPipeline(g);
-        for (const targetGenerator of this.toolConfiguration.generators) {
+        for (const targetGenerator of matchingGenerators) {
             sem.process(targetGenerator, this.toolConfiguration.generationOptions);
 
             if (this.errorManager.errors > prevErrors) {
@@ -465,16 +477,17 @@ export class Tool implements ITool {
             const g = this.createGrammar(t);
             g.fileName = t.fileName;
 
-            for (const targetGenerator of this.toolConfiguration.generators) {
-                if (this.toolConfiguration.generationOptions.generateDependencies) {
+            if (this.toolConfiguration.generationOptions.generateDependencies) {
+                const matchingGenerators = selectTargetGenerators(g.getLanguage(), this.toolConfiguration.generators);
+                for (const targetGenerator of matchingGenerators) {
                     const dep = new BuildDependencyGenerator(this, g, this.toolConfiguration.generationOptions,
                         targetGenerator, this.toolConfiguration.lib);
                     console.log(dep.getDependencies());
-                } else {
-                    if (this.errorManager.errors === 0) {
-                        this.process(g, this.toolConfiguration, true);
-                    }
                 }
+            } else if (this.errorManager.errors === 0) {
+                // `process` (via `processNonCombinedGrammar`) already applies every matching generator once;
+                // looping over generators here too would run the whole pipeline once per generator per generator.
+                this.process(g, this.toolConfiguration, true);
             }
         }
     };

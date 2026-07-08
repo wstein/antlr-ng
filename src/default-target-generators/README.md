@@ -75,6 +75,13 @@ To create a new target generator:
    - `declarationFileExtension` (e.g., ".h" for C++)
    - `reservedWords` set
    - Other language-specific settings
+   - `language` and `languageSpecifiers` — these identify the generator to
+     `CodeGenerator.selectTargetGenerators()` (`src/codegen/CodeGenerator.ts`) once more than one generator is
+     configured at the same time; a grammar picks a generator via its `language` option
+     (`options { language = "..."; }`), matched case-insensitively against these values.
+
+6. Add an instance of the new generator to the run's `IToolConfiguration.generators` array (e.g. via `defineConfig`
+   in a config file). There is no separate registration step — the array *is* the registry.
 
 ## Key Concepts
 

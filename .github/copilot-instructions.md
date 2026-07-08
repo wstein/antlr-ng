@@ -201,22 +201,29 @@ When working with grammars:
 
 ## Target Language Support
 
-Currently supported target languages:
+Code generation targets implement `ITargetGenerator` (`src/codegen/ITargetGenerator.ts`), typically by extending
+`GeneratorBase` (`src/codegen/GeneratorBase.ts`). There is no template-file system anymore (StringTemplate has been
+removed) — a target renders code directly in TypeScript.
+
+Currently implemented target generators (`src/default-target-generators/`):
 - Cpp (C++)
 - CSharp (C#)
-- Dart
-- Go
-- JavaScript
-- Java
-- PHP
-- Python3
-- Swift
 - TypeScript
 
-When adding or modifying target language support:
-- Update `targetLanguages` array in `src/codegen/CodeGenerator.ts`
-- Ensure templates exist in `templates/codegen/Target/` directory
-- Test with representative grammars from grammars-v4 repository
+A configuration (`IToolConfiguration.generators`, see `src/config/config.ts`) supplies one or more already-constructed
+`ITargetGenerator` instances. `CodeGenerator.selectTargetGenerators()` (`src/codegen/CodeGenerator.ts`) decides which
+configured generator(s) apply to a given grammar:
+- With 0 or 1 generators configured, that generator (or none) is used unconditionally — no `language` option needed.
+- With 2+ generators configured, a grammar's `language` option (`Grammar.getLanguage()`, defaults to `"TypeScript"`)
+  is matched case-insensitively against each generator's `language` or `languageSpecifiers`. No match reports
+  `IssueCode.NoMatchingTargetGenerator`.
+
+When adding a new target language:
+- Add a new class implementing `ITargetGenerator` (extend `GeneratorBase`) — see
+  `src/default-target-generators/README.md` for the current recipe.
+- Set distinct `language`/`languageSpecifiers` values so `selectTargetGenerators()` can route grammars to it.
+- Add the new generator instance to a run's `IToolConfiguration.generators` (no other registration step exists).
+- Test with representative grammars from the grammars-v4 repository.
 
 ## Unicode Support
 

@@ -10,7 +10,6 @@ import { CommonToken, IntervalSet, Token, type TokenStream } from "antlr4ng";
 import type { ITargetGenerator } from "src/codegen/ITargetGenerator.js";
 import { Constants } from "../Constants.js";
 import type { Tool } from "../Tool.js";
-import { type SupportedLanguage } from "../codegen/CodeGenerator.js";
 import { ANTLRv4Parser } from "../generated/ANTLRv4Parser.js";
 import { dupTree } from "../support/helpers.js";
 import { IssueCode } from "../tool/Issues.js";
@@ -50,7 +49,7 @@ export class LeftRecursiveRuleAnalyzer extends LeftRecursiveRuleWalker {
 
     public altAssociativity = new Map<number, Associativity>();
 
-    public constructor(ruleAST: GrammarAST, tool: Tool, ruleName: string, language: SupportedLanguage,
+    public constructor(ruleAST: GrammarAST, tool: Tool, ruleName: string, language: string,
         private targetGenerator: ITargetGenerator) {
         super(new CommonTreeNodeStream(ruleAST), tool.errorManager);
         this.tool = tool;

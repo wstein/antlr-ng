@@ -19,15 +19,36 @@ import { DOTGenerator } from "../tool/DOTGenerator.js";
 import { LexerGrammar } from "../tool/LexerGrammar.js";
 import type { ITargetGenerator } from "./ITargetGenerator.js";
 
-export const targetLanguages = [
-    "Cpp", "CSharp", "Dart", "Go", "JavaScript", "Java", "PHP", "Python3", "Swift", "TypeScript"
-] as const;
+/**
+ * Selects the configured generator(s) that should handle a grammar declaring the given language.
+ *
+ * When at most one generator is configured, it is returned as-is regardless of `language` — there is no
+ * ambiguity to resolve, and grammars are not required to declare a `language` option to use it. Once two or
+ * more generators are configured, each grammar's declared (or defaulted) language is matched against a
+ * generator's `language` or `languageSpecifiers` (case-insensitive) to decide which one(s) apply to it.
+ *
+ * @param language The language to match, typically `Grammar.getLanguage()`.
+ * @param generators The generators configured for this run (`IToolConfiguration.generators`).
+ *
+ * @returns The generators that should be used for a grammar declaring `language`.
+ */
+export const selectTargetGenerators = (language: string,
+    generators: readonly ITargetGenerator[]): ITargetGenerator[] => {
+    if (generators.length <= 1) {
+        return [...generators];
+    }
 
-export type SupportedLanguage = typeof targetLanguages[number];
+    const normalized = language.toLowerCase();
+
+    return generators.filter((generator) => {
+        return generator.language.toLowerCase() === normalized ||
+            generator.languageSpecifiers.some((specifier) => {return specifier.toLowerCase() === normalized;});
+    });
+};
 
 /**  General controller for code gen. */
 export class CodeGenerator {
-    public readonly language: SupportedLanguage;
+    public readonly language: string;
 
     public constructor(private g: Grammar, public readonly targetGenerator: ITargetGenerator,
         public readonly generationOptions: IGenerationOptions) {
